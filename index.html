@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anotación de Posesiones - Balonmano</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .container {
+            height: 100vh;
+            width: 100vw;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 4px;
+        }
+
+        .columna {
+            background: white;
+            border-radius: 6px;
+            padding: 6px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            font-size: 0.8em;
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 6px;
+            padding: 4px;
+            margin: 0;
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            z-index: 10;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+        }
+
+        .columna {
+            margin-top: 36px;
+        }
+
+        .section {
+            padding: 3px;
+            background: #f8f9fa;
+            border-radius: 3px;
+            border-left: 2px solid #667eea;
+        }
+
+        .section-title {
+            font-size: 0.58em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            padding: 3px 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 0.65em;
+            flex: 1;
+            min-width: 70px;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 3px 5px;
+            border: none;
+            border-radius: 3px;
+            font-size: 0.55em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.1px;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary { background: #667eea; }
+        .btn-success { background: #28a745; }
+        .btn-danger { background: #dc3545; }
+        .btn-masculino { background: #3498db; }
+        .btn-femenino { background: #e91e63; }
+        .btn-categoria { background: #9b59b6; }
+        .btn-temporada { background: #16a085; }
+        .btn-contragol { background: #ff6b6b; }
+        .btn-contraataque { background: #ffa500; }
+        .btn-posicional { background: #4ecdc4; }
+        .btn-superioridad { background: #2ecc71; }
+        .btn-inferioridad { background: #e74c3c; }
+        .btn-igualdad { background: #95a5a6; }
+        .btn-resultado { background: #34495e; }
+        .btn-momento { background: #3498db; }
+        .btn-golpes { background: #f39c12; }
+        .btn-pases { background: #1abc9c; }
+        .btn-rechazo { background: #e67e22; }
+        .btn-pasivo { background: #9b59b6; }
+
+        .btn-selected {
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.6);
+            transform: scale(1.05);
+        }
+
+        .cronometro {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cronometro-display {
+            font-size: 0.95em;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .registro-btn {
+            width: 100%;
+            padding: 6px;
+            font-size: 0.65em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .descarga-btn {
+            width: 100%;
+            padding: 5px;
+            font-size: 0.6em;
+            background: #28a745;
+        }
+
+        .info-display {
+            display: inline-block;
+            padding: 2px 5px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            margin: 1px;
+            font-weight: bold;
+            font-size: 0.6em;
+        }
+
+        .momento-input {
+            flex: 1;
+            min-width: 55px;
+        }
+
+        .btn-grupo {
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 2px;
+        }
+
+        .btn-pequeno {
+            font-size: 0.55em;
+            padding: 3px 4px;
+        }
+
+        .btn-cronometro {
+            padding: 4px 6px;
+            font-size: 0.58em;
+        }
+
+        .botones-accion {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        #contadorPosesiones {
+            position: fixed;
+            top: 6px;
+            right: 8px;
+            background: #28a745;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.65em;
+            z-index: 20;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .equipo-input {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div id="contadorPosesiones">📊 0</div>
+    
+    <h1>🏐 ANOTACIÓN DE POSESIONES - BALONMANO</h1>
+    
+    <div class="container">
+        <!-- COLUMNA IZQUIERDA -->
+        <div class="columna">
+            <!-- Equipos -->
+            <div class="section">
+                <div class="section-title">⚔️ Equipos</div>
+                <div class="input-group">
+                    <input type="text" id="equipoLocal" placeholder="Equipo Local" class="equipo-input">
+                </div>
+                <div class="input-group" style="margin-top: 2px;">
+                    <input type="text" id="equipoVisitante" placeholder="Equipo Visitante" class="equipo-input">
+                </div>
+                <div id="equiposDisplay"></div>
+            </div>
+
+            <!-- Temporada -->
+            <div class="section">
+                <div class="section-title">📅 Temporada</div>
+                <div class="btn-grid">
+                    <button class="btn btn-temporada btn-pequeno" onclick="seleccionarTemporada('2023/24')">2023/24</button>
+                    <button class="btn btn-temporada btn-pequeno" onclick="seleccionarTemporada('2024/25')">2024/25</button>
+                    <button class="btn btn-temporada btn-pequeno" onclick="seleccionarTemporada('2025/26')">2025/26</button>
+                    <button class="btn btn-temporada btn-pequeno" onclick="seleccionarTemporada('2026/27')">2026/27</button>
+                </div>
+                <div id="temporadaDisplay"></div>
+            </div>
+
+            <!-- Género -->
+            <div class="section">
+                <div class="section-title">👤 Género</div>
+                <div class="btn-grupo">
+                    <button class="btn btn-masculino btn-pequeno" onclick="seleccionarGenero('Masculino')">Masculino</button>
+                    <button class="btn btn-femenino btn-pequeno" onclick="seleccionarGenero('Femenino')">Femenino</button>
+                </div>
+                <div id="generoDisplay"></div>
+            </div>
+
+            <!-- Categoría -->
+            <div class="section">
+                <div class="section-title">🏆 Categoría</div>
+                <div class="btn-grid">
+                    <button class="btn btn-categoria btn-pequeno" onclick="seleccionarCategoria('Base')">Base</button>
+                    <button class="btn btn-categoria btn-pequeno" onclick="seleccionarCategoria('Juvenil')">Juvenil</button>
+                    <button class="btn btn-categoria btn-pequeno" onclick="seleccionarCategoria('Senior Amateur')">Senior Amateur</button>
+                    <button class="btn btn-categoria btn-pequeno" onclick="seleccionarCategoria('Nacional')">Nacional</button>
+                    <button class="btn btn-categoria btn-pequeno" onclick="seleccionarCategoria('Profesional')">Profesional</button>
+                    <button class="btn btn-categoria btn-pequeno" onclick="seleccionarCategoria('Internacional')">Internacional</button>
+                </div>
+                <div id="categoriaDisplay"></div>
+            </div>
+
+            <!-- Cronómetro -->
+            <div class="section">
+                <div class="section-title">⏱️ Cronómetro</div>
+                <div class="cronometro">
+                    <button class="btn btn-success btn-cronometro" onclick="iniciarCronometro()">▶ Inicio</button>
+                    <div class="cronometro-display" id="cronometroDisplay">00:00.00</div>
+                    <button class="btn btn-danger btn-cronometro" onclick="finalizarCronometro()">⏹ Fin</button>
+                </div>
+            </div>
+
+            <!-- Tipo de Posesión -->
+            <div class="section">
+                <div class="section-title">🔄 Tipo de Posesión</div>
+                <div class="btn-grid">
+                    <button class="btn btn-contragol btn-pequeno" onclick="seleccionarTipoPosesion('Contragol')">Contragol</button>
+                    <button class="btn btn-contraataque btn-pequeno" onclick="seleccionarTipoPosesion('Contraataque')">Contraataque</button>
+                    <button class="btn btn-posicional btn-pequeno" onclick="seleccionarTipoPosesion('Posicional')">Posicional</button>
+                </div>
+            </div>
+
+            <!-- Número de Pases -->
+            <div class="section">
+                <div class="section-title">🔢 Número de Pases</div>
+                <div class="btn-grid">
+                    <button class="btn btn-pases btn-pequeno" onclick="seleccionarPases('X<5')">X<5</button>
+                    <button class="btn btn-pases btn-pequeno" onclick="seleccionarPases('5-15')">5-15</button>
+                    <button class="btn btn-pases btn-pequeno" onclick="seleccionarPases('X>15')">X>15</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA -->
+        <div class="columna">
+            <!-- Situación Numérica -->
+            <div class="section">
+                <div class="section-title">⚖️ Situación Numérica</div>
+                <div class="btn-grid">
+                    <button class="btn btn-superioridad btn-pequeno" onclick="seleccionarSituacion('Superioridad')">Superioridad</button>
+                    <button class="btn btn-igualdad btn-pequeno" onclick="seleccionarSituacion('Igualdad')">Igualdad</button>
+                    <button class="btn btn-inferioridad btn-pequeno" onclick="seleccionarSituacion('Inferioridad')">Inferioridad</button>
+                </div>
+            </div>
+
+            <!-- Momento del Partido -->
+            <div class="section">
+                <div class="section-title">⏰ Momento del Partido</div>
+                <div class="btn-grid">
+                    <button class="btn btn-momento btn-pequeno" onclick="seleccionarMomento('1ª Parte')">1ª Parte</button>
+                    <button class="btn btn-momento btn-pequeno" onclick="seleccionarMomento('2ª Parte')">2ª Parte</button>
+                    <button class="btn btn-momento btn-pequeno" onclick="seleccionarMomento('Últimos 5min')">Últimos 5min</button>
+                </div>
+                <div class="input-group" style="margin-top: 2px;">
+                    <input type="text" id="momentoCustom" placeholder="Ej: 25:30" style="width: 100%;" />
+                </div>
+                <div id="momentoDisplay"></div>
+            </div>
+
+            <!-- Resultado de la Acción -->
+            <div class="section">
+                <div class="section-title">🎯 Resultado</div>
+                <div class="btn-grid">
+                    <button class="btn btn-resultado btn-pequeno" onclick="seleccionarResultado('Gol')">⚽ Gol</button>
+                    <button class="btn btn-resultado btn-pequeno" onclick="seleccionarResultado('Parada')">🧤 Parada</button>
+                    <button class="btn btn-resultado btn-pequeno" onclick="seleccionarResultado('Poste/Fuera')">📍 Poste/Fuera</button>
+                </div>
+            </div>
+
+            <!-- Opciones Varias -->
+            <div class="section">
+                <div class="section-title">📋 Opciones Varias</div>
+                <div class="btn-grupo">
+                    <button class="btn btn-resultado btn-pequeno" onclick="seleccionarResultado('Pérdida')">🔴 Pérdida</button>
+                    <button class="btn btn-resultado btn-pequeno" onclick="seleccionarResultado('Error Técnico')">⚠️ Error Técnico</button>
+                </div>
+            </div>
+
+            <!-- Rechazo y Pasivo -->
+            <div class="section">
+                <div class="section-title">🔁 ¿Ha habido Rechazo?</div>
+                <div class="btn-grupo">
+                    <button class="btn btn-rechazo btn-pequeno" onclick="seleccionarRechazo('Sí')">✅ Sí</button>
+                    <button class="btn btn-rechazo btn-pequeno" onclick="seleccionarRechazo('No')">❌ No</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">⏸️ ¿Ha habido Pasivo?</div>
+                <div class="btn-grupo">
+                    <button class="btn btn-pasivo btn-pequeno" onclick="seleccionarPasivo('Sí')">✅ Sí</button>
+                    <button class="btn btn-pasivo btn-pequeno" onclick="seleccionarPasivo('No')">❌ No</button>
+                </div>
+            </div>
+
+            <!-- Golpes Francos -->
+            <div class="section">
+                <div class="section-title">⚡ Golpes Francos</div>
+                <div class="btn-grid">
+                    <button class="btn btn-golpes btn-pequeno" onclick="seleccionarGolpesFrancos('0')">0</button>
+                    <button class="btn btn-golpes btn-pequeno" onclick="seleccionarGolpesFrancos('1')">1</button>
+                    <button class="btn btn-golpes btn-pequeno" onclick="seleccionarGolpesFrancos('2')">2</button>
+                    <button class="btn btn-golpes btn-pequeno" onclick="seleccionarGolpesFrancos('3')">3</button>
+                    <button class="btn btn-golpes btn-pequeno" onclick="seleccionarGolpesFrancos('4+')">4+</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <!-- Botones de Acción -->
+                <div class="botones-accion">
+                    <button class="btn registro-btn" onclick="registrarPosesion()">✅ REGISTRAR POSESIÓN</button>
+                    <button class="btn descarga-btn" onclick="descargarCSV()">📥 DESCARGAR CSV</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let timestampInicio = null;
+        let timestampFin = null;
+        let intervalo = null;
+        let tiempoTranscurrido = 0;
+        let cronometroActivo = false;
+
+        let equipoLocal = '';
+        let equipoVisitante = '';
+        let temporada = '';
+        let genero = '';
+        let categoria = '';
+        let tipoPosesion = '';
+        let situacion = '';
+        let momento = '';
+        let resultadoAccion = '';
+        let golpesFrancos = '';
+        let numeroPases = '';
+        let rechazo = '';
+        let pasivo = '';
+
+        let posesiones = [];
+
+        // Funciones de Equipos
+        document.getElementById('equipoLocal').addEventListener('blur', function() {
+            equipoLocal = this.value;
+            mostrarEquipos();
+        });
+
+        document.getElementById('equipoVisitante').addEventListener('blur', function() {
+            equipoVisitante = this.value;
+            mostrarEquipos();
+        });
+
+        function mostrarEquipos() {
+            if (equipoLocal && equipoVisitante) {
+                document.getElementById('equiposDisplay').innerHTML = 
+                    `<span class="info-display">${equipoLocal} vs ${equipoVisitante}</span>`;
+            }
+        }
+
+        // Función de Temporada
+        function seleccionarTemporada(temp) {
+            temporada = temp;
+            document.getElementById('temporadaDisplay').innerHTML = 
+                `<span class="info-display">${temporada}</span>`;
+            
+            document.querySelectorAll('.btn-temporada').forEach(btn => {
+                btn.classList.remove('btn-selected');
+            });
+            event.target.classList.add('btn-selected');
+        }
+
+        // Función de Género
+        function seleccionarGenero(gen) {
+            genero = gen;
+            document.getElementById('generoDisplay').innerHTML = 
+                `<span class="info-display">${genero}</span>`;
+            
+            document.querySelectorAll('.btn-masculino, .btn-femenino').forEach(btn => {
+                btn.classList.remove('btn-selected');
+            });
+            event.target.classList.add('btn-selected');
+        }
+
+        // Función de Categoría
+        function seleccionarCategoria(cat) {
+            categoria = cat;
+            document.getElementById('categoriaDisplay').innerHTML = 
+                `<span class="info-display">${categoria}</span>`;
+            
+            document.querySelectorAll('.btn-categoria').forEach(btn => {
+                btn.classList.remove('btn-selected');
+            });
+            event.target.classList.add('btn-selected');
+        }
+
+        // Funciones de Cronómetro
+        function iniciarCronometro() {
+            if (!cronometroActivo) {
+                timestampInicio = new Date();
+                tiempoTranscurrido = 0;
+                cronometroActivo = true;
+                
+                intervalo = setInterval(() => {
+                    tiempoTranscurrido = new Date() - timestampInicio;
+                    actualizarDisplay();
+                }, 10);
+            }
+        }
+
+        function finalizarCronometro() {
+            if (cronometroActivo) {
+                timestampFin = new Date();
+                cronometroActivo = false;
+                clearInterval(intervalo);
+            }
+        }
+
+        function actualizarDisplay() {
+            const minutos = Math.floor(tiempoTranscurrido / 60000);
+            const segundos = Math.floor((tiempoTranscurrido % 60000) / 1000);
+            const centesimas = Math.floor((tiempoTranscurrido % 1000) / 10);
+            
+            document.getElementById('cronometroDisplay').textContent = 
+                `${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}.${String(centesimas).padStart(2, '0')}`;
+        }
+
+        function resetearCronometro() {
+            timestampInicio = null;
+            timestampFin = null;
+            tiempoTranscurrido = 0;
+            cronometroActivo = false;
+            clearInterval(intervalo);
+            document.getElementById('cronometroDisplay').textContent = '00:00.00';
+        }
+
+        // Funciones de Tipo de Posesión
+        function seleccionarTipoPosesion(tipo) {
+            tipoPosesion = tipo;
+            document.querySelectorAll('.btn-contragol, .btn-contraataque, .btn-posicional').forEach(btn => {
+                btn.classList.remove('btn-selected');
+            });
+            event.target.classList.add('btn-selected');
+        }
+
+        // Funciones de Situación
+        function seleccionarSituacion(sit) {
+            situacion = sit;
+            document.querySelectorAll('.btn-superioridad, .btn-igualdad, .btn-inferioridad').forEach(btn => {
+                btn.classList.remove('btn-selected');
+            });
+            event.target.classList.add('btn-selected');
+        }
+
+        // Funciones de Momento
+        function seleccionarMomento(mom) {
+            momento = mom;
+            document.getElementById('momentoCustom').value = '';
+            document.getElementById('momentoDisplay').innerHTML = 
+                `<span class="info-display">${momento}</span>`;
+            
+            document.querySelectorAll('.btn-momento').forEach(btn => {
+                btn.classList.remove('btn-selected');
+            });
+            event.target.classList.add('btn-selected');
+        }
+
+        // Actualizar momento cuando se escribe en el input
+        document.getElementById('momentoCustom').addEventListener('input', function() {
+            if (this.value) {
+                momento = this.value;
+                document.getElementById('momentoDisplay').innerHTML = 
+                    `<span class="info-display">${momento}</span>`;
+                document.querySelectorAll('.btn-momento').forEach(btn => {
+                    btn.classList.remove('btn-selected');
+                });
+            }
+        });
+
+        // Función de Resultado
+        function seleccionarResultado(resultado) {
+            resultadoAccion = resultado;
+            document.querySelectorAll('.btn-resultado').forEach(btn => {
+                btn.classList.remove('btn-selected');
+            });
+            event.target.classList.add('btn-selected');
+        }
+
+        // Función de Golpes Francos
+        function seleccionarGolpesFrancos(golpes) {
+            golpesFrancos = golpes;
+            document.querySelectorAll('.btn-golpes').forEach(btn => {
+                btn.classList.remove('btn-selected');
+            });
+            event.target.classList.add('btn-selected');
+        }
+
+        // Función de Número de Pases
+        function seleccionarPases(pases) {
+            numeroPases = pases;
+            document.querySelectorAll('.btn-pases').forEach(btn => {
+                btn.classList.remove('btn-selected');
+            });
+            event.target.classList.add('btn-selected');
+        }
+
+        // Función de Rechazo
+        function seleccionarRechazo(valor) {
+            rechazo = valor;
+            document.querySelectorAll('.btn-rechazo').forEach(btn => {
+                btn.classList.remove('btn-selected');
+            });
+            event.target.classList.add('btn-selected');
+        }
+
+        // Función de Pasivo
+        function seleccionarPasivo(valor) {
+            pasivo = valor;
+            document.querySelectorAll('.btn-pasivo').forEach(btn => {
+                btn.classList.remove('btn-selected');
+            });
+            event.target.classList.add('btn-selected');
+        }
+
+        // Función para actualizar contador
+        function actualizarContador() {
+            document.getElementById('contadorPosesiones').textContent = `📊 ${posesiones.length}`;
+        }
+
+        // Función principal de registro
+        function registrarPosesion() {
+            // Validaciones
+            if (!equipoLocal || !equipoVisitante) {
+                alert('⚠️ Ingresa ambos equipos');
+                return;
+            }
+            if (!temporada) {
+                alert('⚠️ Selecciona la temporada');
+                return;
+            }
+            if (!genero) {
+                alert('⚠️ Selecciona el género');
+                return;
+            }
+            if (!categoria) {
+                alert('⚠️ Selecciona la categoría');
+                return;
+            }
+            if (!timestampInicio || !timestampFin) {
+                alert('⚠️ Inicia y finaliza el cronómetro');
+                return;
+            }
+            if (!tipoPosesion) {
+                alert('⚠️ Selecciona el tipo de posesión');
+                return;
+            }
+            if (!situacion) {
+                alert('⚠️ Selecciona la situación numérica');
+                return;
+            }
+
+            const momentoCustom = document.getElementById('momentoCustom').value;
+            const momentoFinal = momentoCustom || momento;
+
+            if (!momentoFinal) {
+                alert('⚠️ Selecciona o ingresa el momento del partido');
+                return;
+            }
+
+            if (!resultadoAccion) {
+                alert('⚠️ Selecciona el resultado de la acción');
+                return;
+            }
+
+            if (!golpesFrancos) {
+                alert('⚠️ Selecciona el número de golpes francos');
+                return;
+            }
+
+            if (!numeroPases) {
+                alert('⚠️ Selecciona el rango de número de pases');
+                return;
+            }
+
+            if (!rechazo) {
+                alert('⚠️ Indica si ha habido rechazo');
+                return;
+            }
+
+            if (!pasivo) {
+                alert('⚠️ Indica si ha habido pasivo');
+                return;
+            }
+
+            // Calcular duración en segundos
+            const duracion = ((timestampFin - timestampInicio) / 1000).toFixed(2);
+
+            // Crear objeto de posesión
+            const posesion = {
+                equipoLocal,
+                equipoVisitante,
+                temporada,
+                genero,
+                categoria,
+                timestampInicio: timestampInicio.toISOString(),
+                timestampFin: timestampFin.toISOString(),
+                duracion,
+                tipoPosesion,
+                numeroPases,
+                situacion,
+                momento: momentoFinal,
+                resultadoAccion,
+                golpesFrancos,
+                rechazo,
+                pasivo
+            };
+
+            // Agregar a array
+            posesiones.push(posesion);
+
+            // Actualizar contador
+            actualizarContador();
+
+            // Limpiar campos
+            limpiarCamposPosesion();
+
+            // Mostrar mensaje de confirmación
+            alert('✅ Posesión registrada correctamente');
+        }
+
+        function limpiarCamposPosesion() {
+            resetearCronometro();
+            tipoPosesion = '';
+            resultadoAccion = '';
+            golpesFrancos = '';
+            numeroPases = '';
+            // NO limpiar situacion, momento, rechazo NI pasivo - se quedan fijos
+            document.getElementById('momentoCustom').value = '';
+
+            // Quitar selección de botones (excepto género, categoría, temporada, situación, momento, rechazo y pasivo)
+            document.querySelectorAll('.btn-selected').forEach(btn => {
+                if (!btn.classList.contains('btn-masculino') && 
+                    !btn.classList.contains('btn-femenino') &&
+                    !btn.classList.contains('btn-categoria') &&
+                    !btn.classList.contains('btn-temporada') &&
+                    !btn.classList.contains('btn-superioridad') &&
+                    !btn.classList.contains('btn-igualdad') &&
+                    !btn.classList.contains('btn-inferioridad') &&
+                    !btn.classList.contains('btn-momento') &&
+                    !btn.classList.contains('btn-rechazo') &&
+                    !btn.classList.contains('btn-pasivo')) {
+                    btn.classList.remove('btn-selected');
+                }
+            });
+        }
+
+        function descargarCSV() {
+            if (posesiones.length === 0) {
+                alert('⚠️ No hay posesiones para descargar');
+                return;
+            }
+
+            // Crear CSV
+            let csv = 'Equipo Local,Equipo Visitante,Temporada,Género,Categoría,Timestamp Inicio,Timestamp Fin,Duración (s),Tipo de Posesión,Número de Pases,Situación,Momento del Partido,Resultado de la Acción,Golpes Francos,Rechazo,Pasivo\n';
+
+            posesiones.forEach(p => {
+                csv += `${p.equipoLocal},${p.equipoVisitante},${p.temporada},${p.genero},${p.categoria},${p.timestampInicio},${p.timestampFin},${p.duracion},${p.tipoPosesion},${p.numeroPases},${p.situacion},${p.momento},${p.resultadoAccion},${p.golpesFrancos},${p.rechazo},${p.pasivo}\n`;
+            });
+
+            // Crear descarga
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `posesiones_balonmano_${new Date().toISOString().slice(0,10)}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            alert('📥 CSV descargado correctamente');
+        }
+    </script>
+</body>
+</html>
